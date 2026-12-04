@@ -24,9 +24,19 @@ async def main():
                 await page.wait_for_function('document.getElementById("my-count").textContent.trim()==="1 / 10"')
                 assert await page.locator('.mobile-vote-link').get_attribute('href')=='#vote-panel'
             print(f'{width}: explorer top {explore_top:.0f}px; overflow {overflow}')
-            await page.screenshot(path=str(evidence/f'tdm-live-{width}-full.png'),full_page=True)
-            await page.screenshot(path=str(evidence/f'tdm-live-{width}-top.png'))
-            await page.locator('#explore').screenshot(path=str(evidence/f'tdm-live-{width}-gallery.png'))
+            # Clicking a card scrolls it into view. Reset explicitly so the
+            # artifact called "top" always proves the first-screen layout.
+            await page.evaluate("window.scrollTo({top:0,left:0,behavior:'instant'})")
+            await page.wait_for_function('Math.abs(scrollY)<1 && Math.abs(scrollX)<1')
+            await page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+            await page.screenshot(path=str(evidence/f'tdm-live-{width}-top.png'),animations='disabled')
+            await page.screenshot(path=str(evidence/f'tdm-live-{width}-full.png'),full_page=True,animations='disabled')
+            # Capture a normal gallery viewport; an element screenshot of the
+            # entire workspace also includes a long ballot and sticky overlays.
+            await page.evaluate("window.scrollTo({top:document.getElementById('explore').getBoundingClientRect().top+scrollY,left:0,behavior:'instant'})")
+            await page.wait_for_function("Math.abs(document.getElementById('explore').getBoundingClientRect().top)<1")
+            await page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+            await page.screenshot(path=str(evidence/f'tdm-live-{width}-gallery.png'),animations='disabled')
             await page.close()
         await browser.close()
 

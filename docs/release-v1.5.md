@@ -15,6 +15,8 @@
 | Docker配布から必要なCSSが抜ける | game.cssとexperience.cssを同梱 | Docker COPY内容を展開し、実APIから依存ファイルを取得 |
 | 操作デモからライブ画面へ戻れない | /live.htmlをライブ画面の正式な別名として公開 | 配布物からのHTTP200と依存ファイルを検証 |
 | 操作デモに存在しない予測操作を案内する | デモの説明を探索・推薦の体験に合わせる | HTML内容と既存UI契約の検証 |
+| 推薦済みボタンにポインターを置くと文字が読みにくい | 選択済みのhoverを明るい緑と濃い文字に統一 | CIの390px画面で発見し、選択状態のCSS優先順位を修正 |
+| 新規インストールでAPIが起動後の要求処理に失敗する | FastAPI 0.165.1とOpenTelemetry API 1.45.2を組み合わせて固定 | 1.46.0で同じ失敗を再現し、1.45.2でAPI・全Python回帰・実HTTPを再確認 |
 
 既存の濃緑・ライムと明るいギャラリーのデザインを継承しています。締切後のサーバーバッチ、最大10推薦、各128枚・40更新、公開検証と安全判定の分離は変更していません。
 
@@ -27,13 +29,15 @@
 | 静的ビルド | PASS：19ファイル | 公開用allowlistから生成、サーバー・学習データを除外 |
 | 実HTTPの時間制ラウンド | PASS | 15秒の実時間締切、2セッション・2票、締切後409、各40更新、個人採用1枚、次ラウンドOPENを確認 |
 | Docker COPY内容からの配信 | PASS | 実Dockerエンジンによるbuild/runはこの環境では未実施 |
-| ブラウザ操作・390/820/1440px | Actionsの実行結果を参照 | ローカルのブラウザ本体取得が403で停止。CIのbrowserジョブに実行を追加 |
+| ブラウザ操作・390/820/1440px | PASS：GitHub Actions | 模擬APIでの操作と横はみ出し・レイアウト検証。各幅の画面画像を保存 |
 
-ローカル検証環境：Node.js 24.22.3、Python 3.12.16、PyTorch 2.10.0+cpu、torchvision 0.25.0+cpu、FastAPI 0.141.1、CPU/float32、合成ピクセルアート1,600枚。追加学習は各アーム128枚、バッチ32、40 optimizer stepsです。性能ベンチマークやCIFAR-10での精度測定ではありません。
+ローカル検証環境：Node.js 24.22.3、Python 3.12.16、PyTorch 2.10.0+cpu、torchvision 0.25.0+cpu、CPU/float32、合成ピクセルアート1,600枚。最終のPython回帰と実HTTP検証はFastAPI 0.165.1、OpenTelemetry API 1.45.2、Starlette 1.10.0、Pydantic 2.14.4、HTTPX 0.28.1、Uvicorn 0.52.1、OMP/BLAS 1スレッドで実施しました。追加学習は各アーム128枚、バッチ32、40 optimizer stepsです。性能ベンチマークやCIFAR-10での精度測定ではありません。
+
+新規インストールでFastAPI 0.165.1とOpenTelemetry API 1.46.0を組み合わせた場合、ログAPIの位置引数とキーワード専用引数の不整合で要求処理が失敗しました。独立したインストール先で再現し、OpenTelemetry APIのみ1.45.2へ変更すると解消しました。この組み合わせを`requirements-api.txt`に固定し、Docker・ローカル起動・CIから共有しています。依存更新時には新規環境でAPIテストを通すことを条件とします。
 
 `python -m tests_e2e.timed_http` は同一テストプロセス内のUvicornへ実際にHTTP接続します。時刻や締切の書き換え、管理者による早期締切は行いません。今回の合成データの昇格判定はrollbackでした。改善を演出せず、安全条件を満たさない結果も正常に公開します。
 
-ブラウザの模擬APIテストと、実FastAPI/PyTorchの結合テストは区別します。GitHub Actionsではfrontend・python・browserの3ジョブを実行し、browserの画像を成果物として保存します。画面検証の合否はその実行結果に基づき更新してください。
+ブラウザの模擬APIテストと、実FastAPI/PyTorchの結合テストは区別します。GitHub Actionsではfrontend・python・browserの3ジョブを実行し、browserの画像を成果物として保存します。[PR #9の最新チェック](https://github.com/Unjuno/training-data-market/pull/9/checks)が最終コミットの検証記録です。初回CIでfrontendとbrowserが通過し、上記の依存関係の問題をpythonジョブから検出しました。修正後も3ジョブすべての成功をマージ条件とします。画面の数値と画像非公開の状態はブラウザテスト用データであり、実際の学習結果ではありません。
 
 ## 明確な限界
 

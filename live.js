@@ -469,7 +469,7 @@ setInterval(()=>{
   renderBatchState();
   if(editable!==lastEditable){
     lastEditable=editable;syncControls();drawPicks();refreshSamples();
-    if(!editable)status('投票締切になりました。次のラウンドの結果をお待ちください。','info');
+    if(!editable)status('投票締切になりました。このラウンドの結果をお待ちください。','info');
   }
 },1000);
 // Keep the phase and results up-to-date without requiring a manual refresh.

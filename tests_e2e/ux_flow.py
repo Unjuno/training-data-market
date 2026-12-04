@@ -24,7 +24,7 @@ def js_bundle():
     return '\n'.join(parts)
 
 MOCK='''() => {
- window.__mock={picks:[],failVote:false,failSamples:false,status:'OPEN',requests:[],
+ window.__mock={picks:[],forecast:null,failVote:false,failSamples:false,status:'OPEN',requests:[],
   samples:Array.from({length:50},(_,i)=>({id:101+i,label:i%10,prediction:{predicted:i%2?i%10:(i+1)%10,loss:1.3-i/100},votes:0,image_url:null}))};
  const res=(status,data)=>({ok:status<400,status,json:async()=>data});
  window.fetch=async(input,opts={})=>{
@@ -32,6 +32,11 @@ MOCK='''() => {
   s.requests.push(method+' '+url);
   if(url==='/v1/rounds/current')return res(200,{mode:'LIVE',server_time:Date.now()/1000,round:{id:'r1',status:s.status,targets:[3,5],closes_at:s.deadlineSeconds||Date.now()/1000+3600},vote_summary:{vote_count:24,voter_count:8,forecast_count:3,frozen:s.status!=='OPEN'},metrics:{public:{overall_loss:0.8,accuracy:0.61}}});
   if(url.endsWith('/picks/me'))return res(200,{ids:[...s.picks],note:''});
+  if(url.endsWith('/forecast/me')){
+   if(method==='PUT')s.forecast=JSON.parse(opts.body).probability_pct;
+   return res(200,{probability_pct:s.forecast});
+  }
+  if(url==='/v1/game/me')return res(200,{total_points:0,items:[]});
   if(url.startsWith('/v1/samples?')){
    if(s.failSamples)return res(503,{error:'モデルの予測結果を準備中です'});
    const q=new URLSearchParams(url.split('?')[1]);const needle=q.get('query')||'';

@@ -161,6 +161,7 @@ body::before {background:radial-gradient(ellipse 46% 36% at 80% 17%,rgba(83,158,
 .select-button {background:#193e32;border:1px solid #193e32;color:#fffef7;border-radius:10px;min-height:46px;font-size:.82rem;letter-spacing:-.015em}
 .select-button:hover:not(:disabled) {background:#2d7756}
 .select-button[aria-pressed="true"] {background:var(--lime);border-color:#8ac45a;color:#193b27}
+.select-button[aria-pressed="true"]:hover:not(:disabled) {background:#d8ffa0;color:#193b27}
 .explorer .empty-state {color:#264437}
 .explorer .empty-state p {color:#5a7567}
 .explorer .explorer-footer {color:#698376}
