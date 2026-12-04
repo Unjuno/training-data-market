@@ -9,7 +9,7 @@ RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.or
     && python -m pip install --no-cache-dir -r requirements-ml.txt
 COPY backend ./backend
 COPY src ./src
-COPY live.html live.js live.css styles.css index.html app.js ./
+COPY live.html live.js live.css game.css experience.css styles.css index.html app.js ./
 RUN useradd -u 10001 -m -s /usr/sbin/nologin tdm
 USER tdm
 EXPOSE 8000

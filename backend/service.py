@@ -54,7 +54,7 @@ def make_app(store:GameStore,state_root:Path):
     natural_rights_ok=(manifest.get('dataset')=='CIFAR-10' and
                        manifest.get('image_rights_status')=='APPROVED')
     publish_images=demo_enabled or (natural_rights_ok and os.getenv('TDM_PUBLISH_IMAGES')=='true')
-    app=FastAPI(title='Training Data Market API',version='0.4.1',docs_url=None,redoc_url=None)
+    app=FastAPI(title='Training Data Market API',version='1.5.0',docs_url=None,redoc_url=None)
     # CIFAR-10 loads all training images into memory at construction time.
     # Reusing one immutable dataset per API process avoids a full reload for
     # every 32x32 image card. Guard cold startup against parallel requests.
@@ -279,6 +279,7 @@ def make_app(store:GameStore,state_root:Path):
                 'next_action':'run ML worker: python -m backend.ml train-round --round-id '+round_id}
 
     @app.get('/')
+    @app.get('/live.html')
     def index():
         main=Path(__file__).resolve().parent.parent/'live.html'
         return FileResponse(main,media_type='text/html')

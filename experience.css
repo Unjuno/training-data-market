@@ -1,4 +1,4 @@
-/* TRAINING DATA MARKET / EXPERIENCE DESIGN v1.4
+/* TRAINING DATA MARKET / EXPERIENCE DESIGN v1.5
    Game-first editorial layout.  No external fonts, tracking, or visual dependencies.
    All actual data, votes and model metrics remain server-owned. */
 :root {
@@ -14,6 +14,11 @@
   --game-blue:#84aaff;
   --game-shape:24px;
 }
+.previous-note-draft {margin:12px 0;padding:12px 14px;border:1px solid #608875;border-radius:12px;background:#122b25;color:#d8ebdf}
+.previous-note-draft[hidden] {display:none}
+.previous-note-draft summary {min-height:28px;cursor:pointer;font-size:.82rem;font-weight:700}
+.previous-note-draft p {font-size:.75rem;line-height:1.6;margin:8px 0;color:#b8cec2}
+.previous-note-draft textarea {width:100%;box-sizing:border-box;background:#0f211c;color:#e6f4e9;border:1px solid #608875;border-radius:8px;padding:10px;resize:vertical;font:inherit;line-height:1.6}
 body {background:#0c1217;color:#f3f8f3;background-image:radial-gradient(ellipse 62% 40% at 55% 0%,#1d3132 0%,transparent 76%)}
 body::before {background:radial-gradient(ellipse 46% 36% at 80% 17%,rgba(83,158,145,.12),transparent 75%);height:700px}
 .noise {opacity:.015}
@@ -156,6 +161,7 @@ body::before {background:radial-gradient(ellipse 46% 36% at 80% 17%,rgba(83,158,
 .select-button {background:#193e32;border:1px solid #193e32;color:#fffef7;border-radius:10px;min-height:46px;font-size:.82rem;letter-spacing:-.015em}
 .select-button:hover:not(:disabled) {background:#2d7756}
 .select-button[aria-pressed="true"] {background:var(--lime);border-color:#8ac45a;color:#193b27}
+.select-button[aria-pressed="true"]:hover:not(:disabled) {background:#d8ffa0;color:#193b27}
 .explorer .empty-state {color:#264437}
 .explorer .empty-state p {color:#5a7567}
 .explorer .explorer-footer {color:#698376}

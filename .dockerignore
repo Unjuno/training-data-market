@@ -8,6 +8,8 @@ node_modules
 dist
 state
 demo-state
+.tdm-demo-session-secret
+.tdm-demo-session-*
 data
 .env
 .env.*

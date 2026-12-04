@@ -38,7 +38,7 @@ async def new_ui(browser,client,width):
 
 async def scenario(app,state):
     async with async_playwright() as p:
-        browser=await p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+        browser=await p.chromium.launch(executable_path=os.getenv('TDM_CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox'])
         with TestClient(app) as alice_client, TestClient(app) as bob_client:
             a,ea=await new_ui(browser,alice_client,1280)
             b,eb=await new_ui(browser,bob_client,390)
@@ -67,7 +67,7 @@ async def scenario(app,state):
             assert 'round-0002' in await a.locator('#result-context').inner_text()
             assert '個々の画像' in await a.locator('#personal-adoption-detail').inner_text()
             assert 'Randomモデル' in await a.locator('#personal-adoption-detail').inner_text() or '共有AI' in await a.locator('#personal-adoption-detail').inner_text()
-            evidence=Path('/mnt/data/tdm-v13-evidence')
+            evidence=Path(os.getenv('TDM_ARTIFACT_DIR',str(Path(__file__).resolve().parents[1]/'artifacts'/'release')))
             evidence.mkdir(parents=True,exist_ok=True)
             await a.locator('.game-guide').screenshot(path=str(evidence/'next-action-desktop.png'))
             await a.locator('#results-section').screenshot(path=str(evidence/'personal-recap-desktop.png'))

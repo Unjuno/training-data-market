@@ -28,7 +28,7 @@
         <a href="#how-it-works" class="nav-link">しくみ</a>
       </nav>
       <div class="header-actions">
-        <span class="version-label">GAME / V1.4</span>
+        <span class="version-label">GAME / V1.5</span>
         <span class="mode-tag" id="mode-badge"><span class="status-led" aria-hidden="true"></span> 接続確認中</span>
       </div>
     </header>
@@ -153,6 +153,12 @@
           <form id="id-form-live" class="id-form"><label for="sample-id">画像IDから追加 <span class="muted-note">OPTIONAL</span></label><div class="id-input-row"><input id="sample-id" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="例：1204" required><button type="submit" aria-label="画像IDで推薦を追加">＋</button></div></form>
           <label class="reason-label" for="reason-live">推薦理由 <span class="muted-note">OPTIONAL</span></label><textarea id="reason-live" rows="3" maxlength="400" placeholder="なぜこのデータが効くと思う？仮説を記録できます。"></textarea>
           <p class="note-state" id="note-state" role="status" aria-live="polite">メモは「保存」を押すまで反映されません。</p>
+          <details id="previous-note-draft" class="previous-note-draft" hidden>
+            <summary>前ラウンドのメモ</summary>
+            <p id="previous-note-round"></p>
+            <textarea id="previous-note-text" aria-label="前ラウンドのメモ" rows="3" readonly></textarea>
+            <p>前ラウンドの入力内容です。必要ならコピーして手元に残せます。</p>
+          </details>
           <button type="button" id="save-reason" class="vote-main-button">推薦理由のメモを保存 <span aria-hidden="true">↗</span></button>
           <p id="vote-status" class="vote-status" role="status" aria-live="polite" tabindex="-1"></p>
           <section class="prediction-zone" id="prediction-section" aria-labelledby="prediction-title">
