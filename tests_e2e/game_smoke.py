@@ -5,7 +5,7 @@ we load the same HTML/CSS/JS using set_content and proxy requests to the local
 FastAPI through Python. This is *not* a Google Chrome-native or Sites test.
 """
 from pathlib import Path
-import argparse, http.cookiejar, json, re, threading, urllib.request, urllib.error
+import argparse, http.cookiejar, json, os, re, threading, urllib.request, urllib.error
 from playwright.sync_api import sync_playwright
 from backend.store import GameStore
 from backend.ml import run_locked_round
@@ -48,7 +48,7 @@ def test_flow(port:int,state:Path,out:Path):
         sources.append(src)
     script='\n'.join(sources).replace('window.location.origin',"'https://tdm.test'")
     with sync_playwright() as play:
-        browser=play.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+        browser=play.chromium.launch(headless=True,executable_path=os.getenv('TDM_CHROMIUM_EXECUTABLE'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':1440,'height':900},device_scale_factor=1)
         page.route('https://tdm.test/**',lambda r:serve_asset(r,api_root))
         page.expose_function('__bridgeRequest',bridge(api_root))
@@ -114,5 +114,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     parser.add_argument('--state',type=Path,default=ROOT/'demo-state')
-    parser.add_argument('--out',type=Path,default=Path('/mnt/data/tdm-v11-proof'))
+    parser.add_argument('--out',type=Path,default=Path('artifacts/game-smoke'))
     args=parser.parse_args();test_flow(args.port,args.state,args.out)

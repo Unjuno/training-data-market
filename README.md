@@ -1,8 +1,30 @@
-# Training Data Market — CIFAR-10 Collaborative Training Game
+# Training Data Market v1.5 — Collaborative Training Game
 
 ユーザーが共有AIの弱点を観察し、有効だと考える学習画像を推薦するゲーム。投票締切後、同一モデルから **Community/Randomの二分岐**で追加学習し、公開指標・採否・次のクエストを表示します。
 
 **実装状態：ローカルAPI・投票・PyTorch学習コアを実装し、合成データでテスト済み。CIFAR-10本体は同梱しておらず、実データでの測定・Sites公開は未実施です。** 学習済みだと偽る表示をしていません。
+
+## v1.5：ローカル完成版を起動する
+
+Python 3.11以上、CPU、Linux/POSIXを前提とする実学習つきデモです。独自の合成画像を生成するため、CIFAR-10のダウンロードは不要です。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu' 'torchvision==0.25.0+cpu'
+python -m pip install -r requirements-ml.txt
+python -m backend.local_demo --port 8000 --round-seconds 90
+```
+
+起動後に `http://127.0.0.1:8000/` を開きます。画像の推薦・予測の保存・締切・二分岐の学習・結果公開・次ラウンドまで動作します。初回は初期モデルの準備を行います。終了はCtrl+Cです。
+
+- **保存中の編集を保持**：メモや予測を保存している間に変更した値は、保存済みと区別して残します。
+- **ラウンドと通信の整合性**：遅い通信で古いラウンドに巻き戻らず、前ラウンドの未保存メモを次に誤送信しません。前のメモは開いているページ内で確認・コピーできます。
+- **操作の安定性**：定期更新時のカードとキーボードの焦点を保持。通信切断で保存の成否が不明なら、その不確かさを表示します。
+- **再起動後も参加記録を継続**：同じ `demo-state/` とCookieを使う場合に、推薦・メモ・予測の識別を維持します。状態を移動するときは `.tdm-demo-session-secret` も保全してください。v1.4以前に失われた一時鍵は復元できません。
+- **配布状態を修正**：DockerへのCSS同梱漏れ、操作デモからライブ版へのリンク切れを解消しました。
+
+デモのラウンドは既定90秒、通常ワーカーは既定24時間です。進行中の締切はDBに保存され、再起動で延長されません。**一般公開用の本人認証と運用基盤は別途必要です。** [v1.5変更・検証記録](docs/release-v1.5.md)を参照してください。
 
 ## Visual experience v1.4
 
@@ -77,7 +99,7 @@ ChatGPT Sitesには`@Sites`でサイトを作成できますが、PyTorch学習�
 2. 使用許諾条件を自身で確認してからCIFAR-10公式データをローカルの`data/`に取得する。例： `python -c "from torchvision.datasets import CIFAR10; CIFAR10('data',train=True,download=True); CIFAR10('data',train=False,download=True)"`。データ本体をGitHubにコミットしない。
 3. `python -m backend.ml prepare --data-root data --state-root state` で初期モデルを作成。50,000枚の公式訓練データを **2,000初期学習 / 3,000公開検証 / 2,000安全検証 / 43,000候補** に固定分割し、公式テスト10,000枚を隔離する。
 4. 32文字以上のランダム値で環境変数`TDM_COOKIE_SECRET`、`TDM_ADMIN_KEY`を設定する（`.env.example`参照）。初期状態の `TDM_PUBLISH_IMAGES=false` は権利確認まで維持。
-5. `uvicorn backend.service:app --host 127.0.0.1 --port 8000` を起動し、`http://127.0.0.1:8000`を開く。匿名ブラウザ識別を利用した**技術パイロット**であり、本人確認済みアカウントではない。
+5. `uvicorn backend.service:get_app --factory --host 127.0.0.1 --port 8000` を起動し、`http://127.0.0.1:8000`を開く。匿名ブラウザ識別を利用した**技術パイロット**であり、本人確認済みアカウントではない。
 6. 24時間ごとの集計・追加学習には `python -m backend.worker --data-root data --state-root state` を別プロセスで実行（運営環境側で継続起動が必要）。即時検証は管理者が `POST /v1/admin/rounds/round-0001/lock` に `X-Admin-Key` を添えて締切後、 `python -m backend.ml train-round --data-root data --state-root state --round-id round-0001` を実行する。
 7. 結果と次の弱点クエストはDBへ保存され、次のラウンドが自動生成される。学習実験中のアームは同じ重み・同じSGD momentum・同じseedで分岐する。
 
@@ -89,11 +111,17 @@ ChatGPT Sitesには`@Sites`でサイトを作成できますが、PyTorch学習�
 
 ## テスト
 
+ブラウザ検証には `python -m pip install -r requirements-browser.txt` と `python -m playwright install chromium --only-shell` を先に実行します。既存ブラウザを指定する場合は `TDM_CHROMIUM_EXECUTABLE` を実行ファイルの絶対パスに設定してください。画像は `artifacts/release/` に保存し、`TDM_ARTIFACT_DIR` で変更できます。
+
 ```bash
 node --check live.js
 npm run check
 npm run build
 python -m pytest tests_py -q
+python -m tests_e2e.timed_http
+python -m tests_e2e.ux_flow
+python -m tests_e2e.visual_v14
+python -m tests_e2e.ui_api_bridge
 ```
 
 ## 安全性と公開時の制限

@@ -1,0 +1,3 @@
+# Browser-only checks use mock API responses and do not require PyTorch.
+# Match the installed development runtime and its bundled Chromium.
+playwright>=1.62,<1.63

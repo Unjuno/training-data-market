@@ -45,4 +45,6 @@ __pycache__/
 
 # Self-contained local demo generated models and synthetic dataset metadata
 /demo-state/
+.tdm-demo-session-secret
+.tdm-demo-session-*
 /tdm-verified-*/

@@ -1,7 +1,7 @@
 """Optional Chromium UX regression checks (local mock API, not deployed Sites)."""
 import asyncio
 from pathlib import Path
-import re
+import os, re
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +65,7 @@ async def page_setup(browser,width):
 async def main():
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
-        browser=await p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+        browser=await p.chromium.launch(executable_path=os.getenv('TDM_CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox'])
         page=await page_setup(browser,1440)
         # The ID field must reject scientific notation, not silently vote for #100.
         await page.locator('#sample-id').fill('1e2')
